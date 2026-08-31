@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id  // This will be the Clerk user ID
+  email         String        @unique
+  persona       String        @default("{}")
+  agents        Agent[]
+  interactions  Interaction[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Agent {
+  id          String        @id @default(cuid())
+  type        String
+  status      String        @default("IDLE")
+  config      String        @default("{}")
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interactions Interaction[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Interaction {
+  id          String   @id @default(cuid())
+  input       String
+  output      String?
+  feedback    String?   // "SEND", "EDIT", "GOOD", "BAD"
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agentId     String
+  agent       Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
